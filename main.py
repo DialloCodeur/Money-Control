@@ -1,3 +1,5 @@
+from datetime import datetime
+
 transactions_list = []
 with open("Transactions.txt", "r") as f:
     transactions = f.read()
@@ -55,3 +57,76 @@ if option == 1:
                     f.write(field + " " + ":" + " " + trans[field] + "\n")
                 if keys_list.index(field) == 4:
                     f.write("\n")
+if option == 2:
+    sorted_transactions = sorted(
+        transactions_list, key=lambda trans: datetime.strptime(trans["DATE"], "%d/%m/%Y"), reverse=True)
+    print("TRANSACTIONS LIST : ")
+    print()
+    for trans in sorted_transactions:
+        for field in trans:
+            print(f"{field} : {trans[field]}")
+        print()
+if option == 3:
+    total_income = 0
+    total_expense = 0
+    categories_dict = {}
+    for trans in transactions_list:
+        for field in trans:
+            if field == "TYPE" and trans[field] == "income":
+                amount = trans["AMOUNT"]
+                splited_amount = amount.split(" ", 1)
+                amount_without_FCFA = splited_amount[0]
+                total_income = total_income + int(amount_without_FCFA)
+            elif field == "TYPE" and trans[field] == "expense":
+                expense = trans["AMOUNT"]
+                splited_expense = expense.split(" ", 1)
+                expense_without_FCFA = splited_expense[0]
+                total_expense = total_expense + int(expense_without_FCFA)
+        if trans["TYPE"] == "expense":
+            category = trans["CATEGORY"]
+            amount = trans["AMOUNT"]
+            splited_amount = amount.split(" ", 1)
+            amount_without_FCFA = splited_amount[0]
+            if category not in categories_dict:
+                categories_dict[category] = 0
+            categories_dict[category] = categories_dict[category] + \
+                int(amount_without_FCFA)
+            print(categories_dict)
+
+    balance = total_income - total_expense
+    print(f"TOTAL OF INCOME : {total_income} FCFA")
+    print(f"TOTAL OF EXPENSE : {total_expense} FCFA")
+    print(f"BALANCE : {balance} FCFA")
+    print(f"CATEGORIES : {list(categories_dict.keys())}")
+    for i, (category, expense) in enumerate(categories_dict.items(), 1):
+        print(f"{i}- TOTAL OF {category.upper()} EXPENSE : {expense} FCFA")
+if option == 4:
+    sort_value = int(input("Choose a number according to what you want to do: \n"
+                           "1- Sort by transaction type \n"
+                           "2- Sort by transaction category \n"
+                           "3- Sort by transaction period \n"
+                           "4- Exit \n"
+                           ))
+    if sort_value == 1:
+        type_choice = input(
+            "Type 'income' to sort by income transactions or 'expense' to sort by expense transactions: ").lower()
+        if type_choice == "income":
+            sorted_transactions = sorted(
+                transactions_list, key=lambda trans: datetime.strptime(trans["DATE"], "%d/%m/%Y"), reverse=True)
+            print("INCOME TRANSACTIONS LIST : ")
+            print()
+            for trans in sorted_transactions:
+                for field in trans:
+                    if trans["TYPE"] == "income":
+                        print(f"{field} : {trans[field]}")
+                print()
+        elif type_choice == "expense":
+            sorted_transactions = sorted(
+                transactions_list, key=lambda trans: datetime.strptime(trans["DATE"], "%d/%m/%Y"), reverse=True)
+            print("EXPENSE TRANSACTIONS LIST : ")
+            print()
+            for trans in sorted_transactions:
+                for field in trans:
+                    if trans["TYPE"] == "expense":
+                        print(f"{field} : {trans[field]}")
+                print()
