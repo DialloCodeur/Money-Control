@@ -1,4 +1,6 @@
-from datetime import datetime
+# TODO : Fix the bug about the last transaction in period_choice=3 scope, implemente "delete transaction" feature and refactor the code
+from datetime import date, datetime, timedelta
+import calendar
 
 transactions_list = []
 with open("Transactions.txt", "r") as f:
@@ -116,17 +118,81 @@ if option == 4:
             print("INCOME TRANSACTIONS LIST : ")
             print()
             for trans in sorted_transactions:
-                for field in trans:
-                    if trans["TYPE"] == "income":
+                if trans["TYPE"] == "income":
+                    for field in trans:
                         print(f"{field} : {trans[field]}")
-                print()
+                    print()
         elif type_choice == "expense":
             sorted_transactions = sorted(
                 transactions_list, key=lambda trans: datetime.strptime(trans["DATE"], "%d/%m/%Y"), reverse=True)
             print("EXPENSE TRANSACTIONS LIST : ")
             print()
             for trans in sorted_transactions:
-                for field in trans:
-                    if trans["TYPE"] == "expense":
+                if trans["TYPE"] == "expense":
+                    for field in trans:
                         print(f"{field} : {trans[field]}")
+                    print()
+    if sort_value == 2:
+        category_choice = input("Enter the category you want to sort by : ")
+        sorted_transactions = sorted(transactions_list, key=lambda trans: datetime.strptime(
+            trans["DATE"], "%d/%m/%Y"), reverse=True)
+        print(f"{category_choice.upper()} TRANSACTIONS LIST :")
+        print()
+        for trans in sorted_transactions:
+            if trans["CATEGORY"].lower() == category_choice.lower():
+                for field in trans:
+                    print(f"{field} : {trans[field]}")
                 print()
+    if sort_value == 3:
+        period_choice = int(input("Choose a number according to the period you want to sort by: \n"
+                                  "1- Today \n"
+                                  "2- This week \n"
+                                  "3- This month \n"
+                                  "4- Exit \n"
+                                  ))
+        if period_choice == 1:
+            sorted_transactions = sorted(transactions_list, key=lambda trans: datetime.strptime(
+                trans["DATE"], "%d/%m/%Y"), reverse=True)
+            print(f"TODAY'S TRANSACTIONS : ")
+            print()
+            for trans in sorted_transactions:
+                if date.strptime(trans["DATE"], "%d/%m/%Y") == date.today():
+                    for field in trans:
+                        print(f"{field} : {trans[field]}")
+                    print()
+                elif transactions_list.index(trans) == len(transactions_list) - 1 and (date.strptime(trans["DATE"], "%d/%m/%Y") != date.today()):
+                    print("No transactions found for today")
+                    print()
+        if period_choice == 2:
+            today = date.today()
+            start = today - timedelta(days=today.weekday())
+            end = start + timedelta(days=6)
+            sorted_transactions = sorted(transactions_list, key=lambda trans: datetime.strptime(
+                trans["DATE"], "%d/%m/%Y"), reverse=True)
+            print(f"THIS WEEK TRANSACTIONS : ")
+            print()
+            for trans in sorted_transactions:
+                if start <= date.strptime(trans["DATE"], "%d/%m/%Y") <= end:
+                    for field in trans:
+                        print(f"{field} : {trans[field]}")
+                    print()
+                elif transactions_list.index(trans) == len(transactions_list) - 1 and (start > date.strptime(trans["DATE"], "%d/%m/%Y") or date.strptime(trans["DATE"], "%d/%m/%Y") > end):
+                    print("No transactions found for this week")
+                    print()
+        if period_choice == 3:
+            today = date.today()
+            start_month = today.replace(day=1)
+            last_day = calendar.monthrange(today.year, today.month)[1]
+            end_month = today.replace(day=last_day)
+            sorted_transactions = sorted(transactions_list, key=lambda trans: datetime.strptime(
+                trans["DATE"], "%d/%m/%Y"), reverse=True)
+            print(f"THIS MONTH TRANSACTIONS : ")
+            print()
+            for trans in sorted_transactions:
+                if start_month <= date.strptime(trans["DATE"], "%d/%m/%Y") <= end_month:
+                    for field in trans:
+                        print(f"{field} : {trans[field]}")
+                    print()
+                elif transactions_list.index(trans) == len(transactions_list) - 1 and (start_month > date.strptime(trans["DATE"], "%d/%m/%Y") or date.strptime(trans["DATE"], "%d/%m/%Y") > end_month):
+                    print("No transactions found for this month")
+                    print()

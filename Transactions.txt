@@ -27,7 +27,7 @@ DESCRIPTION :
 TYPE : income
 AMOUNT : 250000 FCFA
 CATEGORY : Purse
-DATE : 20/01/2026
+DATE : 20/02/2026
 DESCRIPTION : I received it yesterday
 
 
