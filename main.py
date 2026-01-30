@@ -1,6 +1,7 @@
 # TODO : Fix the bug about the last transaction in period_choice=3 scope, implemente "delete transaction" feature and refactor the code
 from datetime import date, datetime, timedelta
 import calendar
+import uuid
 
 transactions_list = []
 with open("Transactions.txt", "r") as f:
@@ -37,7 +38,11 @@ if option == 1:
     transaction_category = input("Enter a cartegory: ")
     transaction_date = input("Enter today's date: ")
     transaction_description = input("Enter a description (optional): ")
+    unique_id = uuid.uuid4()
+    unique_id_string = str(unique_id)
+    print(unique_id_string)
     transaction_dict = {
+        "ID": unique_id_string,
         "TYPE": transaction_type,
         "AMOUNT": transaction_amount,
         "CATEGORY": transaction_category,
@@ -57,7 +62,7 @@ if option == 1:
                             trans[field] + " " + "FCFA" + "\n")
                 else:
                     f.write(field + " " + ":" + " " + trans[field] + "\n")
-                if keys_list.index(field) == 4:
+                if keys_list.index(field) == 5:
                     f.write("\n")
 if option == 2:
     sorted_transactions = sorted(
@@ -155,14 +160,16 @@ if option == 4:
                 trans["DATE"], "%d/%m/%Y"), reverse=True)
             print(f"TODAY'S TRANSACTIONS : ")
             print()
+            today_transactions = []
             for trans in sorted_transactions:
                 if date.strptime(trans["DATE"], "%d/%m/%Y") == date.today():
                     for field in trans:
+                        today_transactions.append(trans)
                         print(f"{field} : {trans[field]}")
                     print()
-                elif transactions_list.index(trans) == len(transactions_list) - 1 and (date.strptime(trans["DATE"], "%d/%m/%Y") != date.today()):
-                    print("No transactions found for today")
-                    print()
+            if len(today_transactions) == 0:
+                print("No transactions found for today")
+                print()
         if period_choice == 2:
             today = date.today()
             start = today - timedelta(days=today.weekday())
@@ -171,14 +178,16 @@ if option == 4:
                 trans["DATE"], "%d/%m/%Y"), reverse=True)
             print(f"THIS WEEK TRANSACTIONS : ")
             print()
+            week_transactions = []
             for trans in sorted_transactions:
                 if start <= date.strptime(trans["DATE"], "%d/%m/%Y") <= end:
                     for field in trans:
+                        week_transactions.append(trans)
                         print(f"{field} : {trans[field]}")
                     print()
-                elif transactions_list.index(trans) == len(transactions_list) - 1 and (start > date.strptime(trans["DATE"], "%d/%m/%Y") or date.strptime(trans["DATE"], "%d/%m/%Y") > end):
-                    print("No transactions found for this week")
-                    print()
+            if len(week_transactions) == 0:
+                print("No transactions found for this week")
+                print()
         if period_choice == 3:
             today = date.today()
             start_month = today.replace(day=1)
@@ -188,11 +197,60 @@ if option == 4:
                 trans["DATE"], "%d/%m/%Y"), reverse=True)
             print(f"THIS MONTH TRANSACTIONS : ")
             print()
+            month_transactions = []
             for trans in sorted_transactions:
                 if start_month <= date.strptime(trans["DATE"], "%d/%m/%Y") <= end_month:
                     for field in trans:
+                        month_transactions.append(trans)
                         print(f"{field} : {trans[field]}")
                     print()
-                elif transactions_list.index(trans) == len(transactions_list) - 1 and (start_month > date.strptime(trans["DATE"], "%d/%m/%Y") or date.strptime(trans["DATE"], "%d/%m/%Y") > end_month):
-                    print("No transactions found for this month")
-                    print()
+            if len(month_transactions) == 0:
+                print("No transactions found for this month")
+                print()
+if option == 5:
+    delete_transaction_type = input(
+        "Enter the type of the transaction you want tou delete")
+    delete_transaction_category = input(
+        "Enter the category of the transaction you want tou delete")
+    sorted_transactions = sorted(transactions_list, key=lambda trans: datetime.strptime(
+        trans["DATE"], "%d/%m/%Y"), reverse=True)
+    print(f"POTENTIAL TRANSACTIONS TO DELETE : ")
+    print()
+    potential_delete_transactions = []
+    for trans in sorted_transactions:
+        if trans["TYPE"] == delete_transaction_type and trans["CATEGORY"] == delete_transaction_category:
+            for field in trans:
+                potential_delete_transactions.append(trans)
+                print(f"{field} : {trans[field]}")
+            print()
+    if len(potential_delete_transactions) == 0:
+        print("No matching transaction found")
+        print()
+    else:
+        print("Among these transactions which one do you want to delete ? ")
+        delete_transaction_id = input("Enter his ID : ")
+        for delete_trans in sorted_transactions:
+            if delete_trans["ID"] == delete_transaction_id:
+                for field in delete_trans:
+                    print(f"{field} : {delete_trans[field]}")
+                user_confirmation = input(
+                    "Are you sure that you want to delete it ? Yes / No ").lower()
+                if user_confirmation == "yes":
+                    rest_transactions = [
+                        trans for trans in sorted_transactions if trans["ID"] != delete_transaction_id]
+                    with open("Transactions.txt", "w") as f:
+                        f.write("TRANSACTIONS LIST : ")
+                        f.write("\n")
+                        f.write("\n")
+                        for trans in rest_transactions:
+                            keys_list = list(trans)
+                            for field in trans:
+                                if field == "AMOUNT" and "FCFA" not in trans["AMOUNT"]:
+                                    f.write(field + " " + ":" + " " +
+                                            trans[field] + " " + "FCFA" + "\n")
+                                else:
+                                    f.write(field + " " + ":" +
+                                            " " + trans[field] + "\n")
+                                if keys_list.index(field) == 5:
+                                    f.write("\n")
+                    print("Successfuly deleted")
